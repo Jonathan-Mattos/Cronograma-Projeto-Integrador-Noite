@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Prazos - Projeto Integrador</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --vencido: #e74c3c;
+            --no-prazo: #2ecc71;
+            --futuro: #3498db;
+            --recesso: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { margin-bottom: 5px; color: #2c3e50; }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 8px solid #ccc;
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-2px); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .fase-titulo { font-size: 1.2rem; font-weight: bold; color: #2c3e50; }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .detalhes {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .footer-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .prazo-data {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+
+        .countdown {
+            font-size: 0.9rem;
+            font-weight: bold;
+            font-family: monospace;
+            background: #2c3e50;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚀 Dashboard de Prazos: Projeto Integrador</h1>
+        <p>Acompanhamento automatizado e contagem regressiva para as entregas</p>
+    </header>
+
+    <div class="container" id="cronograma"></div>
+
+    <script>
+        // Definição dos prazos atualizados (Ano: 2026)
+        // Entregas sempre nas sextas e Banca começando na segunda (28/09)
+        const cronogramaDados = [
+            {
+                id: "fase1",
+                titulo: "Fase 1: Concepção (BMCanvas & Requisitos)",
+                inicio: new Date(2026, 6, 10), 
+                fim: new Date(2026, 6, 17, 23, 59, 59), // Sexta-feira
+                detalhes: "Entrega do BMCanvas validado, Levantamento e Análise de Requisitos iniciais do sistema.",
+                tipo: "regular"
+            },
+            {
+                id: "recesso",
+                titulo: "🛑 Recesso Escolar (Pausa Letiva)",
+                inicio: new Date(2026, 6, 20), 
+                fim: new Date(2026, 6, 24, 23, 59, 59), // Sexta-feira
+                detalhes: "Sem entregas. Aproveitem para descansar e maturar as ideias do projeto.",
+                tipo: "recesso"
+            },
+            {
+                id: "fase2",
+                titulo: "Fase 2: Arquitetura, Design & Protótipo",
+                inicio: new Date(2026, 6, 27), 
+                fim: new Date(2026, 7, 7, 23, 59, 59), // Sexta-feira
+                detalhes: "Modelagem do Banco de Dados, Design de Telas (Figma) e início da escrita do Resumo Técnico.",
+                tipo: "regular"
+            },
+            {
+                id: "fase3",
+                titulo: "Fase 3: Desenvolvimento Absoluto",
+                inicio: new Date(2026, 7, 10), 
+                fim: new Date(2026, 8, 4, 23, 59, 59), // Sexta-feira
+                detalhes: "Mão na massa na codificação das principais regras de negócio e telas do sistema funcional.",
+                tipo: "regular"
+            },
+            {
+                id: "fase4",
+                titulo: "Fase 4: Testes de Módulos e Qualidade",
+                inicio: new Date(2026, 8, 8), 
+                fim: new Date(2026, 8, 11, 23, 59, 59), // Sexta-feira
+                detalhes: "Caça aos bugs, testes unitários ou integrados para garantir o funcionamento estável.",
+                tipo: "regular"
+            },
+            {
+                id: "fase5",
+                titulo: "Fase 5: Lapidação & Pitch para a Banca",
+                inicio: new Date(2026, 8, 14), 
+                fim: new Date(2026, 8, 25, 23, 59, 59), // Sexta-feira
+                detalhes: "Code freeze (congelamento), finalização do Resumo Técnico, ensaios do Pitch e gravação do vídeo de plano B.",
+                tipo: "regular"
+            },
+            {
+                id: "banca",
+                titulo: "🚀 Semana de Apresentações da Banca Final",
+                inicio: new Date(2026, 8, 28), // 28/09 (Segunda-feira)
+                fim: new Date(2026, 9, 2, 23, 59, 59), // 02/10 (Sexta-feira)
+                detalhes: "Implantação do sistema em produção na nuvem e avaliação realizada pela banca examinadora.",
+                tipo: "banca"
+            }
+        ];
+
+        function inicializarPainel() {
+            const container = document.getElementById('cronograma');
+            if (!container) return;
+            container.innerHTML = ""; 
+
+            cronogramaDados.forEach(fase => {
+                const opcoesData = { day: '2-digit', month: '2-digit' };
+                const dataStr = `${fase.inicio.toLocaleDateString('pt-BR', opcoesData)} até ${fase.fim.toLocaleDateString('pt-BR', opcoesData)}`;
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${fase.id}`;
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="fase-titulo">${fase.titulo}</span>
+                        <span class="badge" id="badge-${fase.id}">-</span>
+                    </div>
+                    <div class="detalhes">${fase.detalhes}</div>
+                    <div class="footer-card">
+                        <div class="prazo-data">📅 Período: ${dataStr}</div>
+                        <div class="countdown" id="timer-${fase.id}" style="display: none;"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            atualizarRelogios();
+            setInterval(atualizarRelogios, 1000);
+        }
+
+        function atualizarRelogios() {
+            const hoje = new Date();
+
+            cronogramaDados.forEach(fase => {
+                const card = document.getElementById(`card-${fase.id}`);
+                const badge = document.getElementById(`badge-${fase.id}`);
+                const timerElement = document.getElementById(`timer-${fase.id}`);
+
+                if (!card || !badge || !timerElement) return;
+
+                let statusTexto = "";
+                let statusCor = "";
+                let TARGET_DATE = null;
+                let timerPrefixo = "";
+
+                if (fase.tipo === "recesso") {
+                    timerElement.style.display = "none";
+                    if (hoje > fase.fim) {
+                        statusTexto = "Recesso Concluído";
+                        statusCor = "var(--recesso)";
+                    } else if (hoje >= fase.inicio && hoje <= fase.fim) {
+                        statusTexto = "Em Recesso 🏝️";
+                        statusCor = "var(--recesso)";
+                    } else {
+                        statusTexto = "Pausa Programada";
+                        statusCor = "var(--recesso)";
+                    }
+                } else {
+                    if (hoje > fase.fim) {
+                        statusTexto = "🚨 Vencido";
+                        statusCor = "var(--vencido)";
+                        timerElement.style.display = "none";
+                    } else if (hoje >= fase.inicio && hoje <= fase.fim) {
+                        statusTexto = "🟢 No Prazo";
+                        statusCor = "var(--no-prazo)";
+                        TARGET_DATE = fase.fim; 
+                        timerPrefixo = "Resta(m): ";
+                        timerElement.style.display = "block";
+                        timerElement.style.background = "var(--no-prazo)";
+                    } else {
+                        statusTexto = "📅 Futuro";
+                        statusCor = "var(--futuro)";
+                        TARGET_DATE = fase.inicio; 
+                        timerPrefixo = "Começa em: ";
+                        timerElement.style.display = "block";
+                        timerElement.style.background = "var(--futuro)";
+                    }
+                }
+
+                card.style.borderLeftColor = statusCor;
+                badge.textContent = statusTexto;
+                badge.style.backgroundColor = statusCor;
+
+                if (TARGET_DATE) {
+                    const diferenca = TARGET_DATE - hoje;
+                    const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+                    const horas = Math.floor((diferenca % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+                    const segundos = Math.floor((diferenca % (1000 * 60)) / 1000);
+                    timerElement.textContent = `${timerPrefixo}${dias}d ${horas}h ${minutes}m ${segundos}s`;
+                }
+            });
+        }
+
+        // --- SCRIPT DE SEGURANÇA E BLOQUEIO ---
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "F12") {
+                e.preventDefault();
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "i" || e.key === "j")) {
+                e.preventDefault();
+                return false;
+            }
+            if (e.ctrlKey && (e.key === "U" || e.key === "u")) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Inicialização via Event Listener para evitar quebras
+        document.addEventListener('DOMContentLoaded', inicializarPainel);
+    </script>
+</body>
+</html>
